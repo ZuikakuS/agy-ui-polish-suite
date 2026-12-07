@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Approval ZH — 權限繁中對照</title>
+  <!-- __SIDECAR_BOOT__ -->
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #161923;
+      --card-2: #1c202e;
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --risk: #f59e0b;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Microsoft YaHei UI', 'Noto Sans TC', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 14px 14px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .title-block { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .ver { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.10); }
+    .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.10); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .track {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 150ms ease;
+    }
+    .switch input:checked + .track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .switch input:checked + .track::after { transform: translateX(18px); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Live Bilingual Preview Card */
+    .preview-stage {
+      background: radial-gradient(ellipse 90% 80% at 15% 15%, rgba(56, 189, 248, 0.14), transparent 60%),
+                  radial-gradient(ellipse 80% 70% at 85% 85%, rgba(99, 102, 241, 0.16), transparent 60%),
+                  #131520;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mock-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; }
+    .mock-desc { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+    .mock-cmd {
+      font-family: Consolas, 'Cascadia Code', monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      padding: 7px 9px;
+      word-break: break-all;
+    }
+    .mock-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .mock-opt.sel {
+      border-color: rgba(96, 165, 250, 0.65);
+      background: rgba(96, 165, 250, 0.14);
+    }
+    .mock-idx {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.10);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .mock-opt-body { flex: 1; min-width: 0; color: #e2e8f0; font-size: 12.5px; }
+    .mock-zh {
+      display: block;
+      margin-top: 4px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .preset-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .preset-btn:hover { border-color: rgba(255, 255, 255, 0.24); }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: rgba(96, 165, 250, 0.14);
+    }
+    .preset-name { font-weight: 700; font-size: 12.5px; }
+    .preset-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row label { color: var(--text); font-size: 12.5px; }
+    .hint { font-size: 11px; color: var(--muted); }
+
+    input[type="text"], input[type="password"], input[type="number"], select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+    input[type="color"] {
+      width: 32px;
+      height: 26px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    input[type="range"] { width: 150px; accent-color: var(--accent); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .btn:hover { border-color: rgba(255, 255, 255, 0.26); background: #24293a; }
+    .btn.primary {
+      background: rgba(96, 165, 250, 0.20);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #dbeafe;
+    }
+    .btn.danger {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.40);
+      color: #fecaca;
+    }
+
+    .dict-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .dict-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .dict-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .dict-item-text { min-width: 0; flex: 1; word-break: break-all; }
+    .dict-item-zh { color: var(--accent); font-weight: 600; }
+
+    pre.diag {
+      margin: 0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: #0a0c12;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .toast {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #f8fafc;
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 160ms ease, transform 160ms ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title-block">
+        <div class="title">
+          <span>Approval ZH · 權限繁中對照</span>
+          <span class="ver" id="verLabel">v1.0.1</span>
+        </div>
+        <div class="badges">
+          <span class="pill" id="cdpPill"><span class="dot"></span><span>CDP 檢測中</span></span>
+          <span class="pill" id="rulePill">Layer 1 規則已打包</span>
+          <span class="pill hidden" id="coexistPill">共存偵測</span>
+        </div>
+      </div>
+      <label class="switch" title="總開關">
+        <span class="hint">啟用</span>
+        <input type="checkbox" id="enabledToggle" checked />
+        <span class="track"></span>
+      </label>
+    </div>
+
+    <!-- Live Interactive Preview -->
+    <div class="card">
+      <div class="section-title">
+        <span>即時雙語預覽（模擬權限確認彈窗）</span>
+        <span class="hint">不改寫原文、保留原始指令</span>
+      </div>
+      <div class="preview-stage" id="previewStage">
+        <div class="mock-title">
+          Allow execute batch 2 file organization?
+          <span class="mock-zh" id="pvTitleZh"></span>
+        </div>
+        <div class="mock-desc">
+          The script bulk-moves pre-existing user files and directories across D:\ outside any workspace or version control and calls shutil.rmtree on the source root directories.
+          <span class="mock-zh" id="pvRiskZh"></span>
+        </div>
+        <div class="mock-cmd">python C:\Users\user\.gemini\...\organize_batch2.py --execute</div>
+        <div class="mock-opt sel">
+          <span class="mock-idx">1</span>
+          <div class="mock-opt-body">
+            Yes, allow this time
+            <span class="mock-zh" id="pvOpt1Zh"></span>
+          </div>
+        </div>
+        <div class="mock-opt">
+          <span class="mock-idx">2</span>
+          <div class="mock-opt-body">
+            Yes, and always allow 'python ...\organize_batch2.py --execute' in this conversation
+            <span class="mock-zh" id="pvOpt2Zh"></span>
+          </div>
+        </div>
+        <div class="mock-opt">
+          <span class="mock-idx">4</span>
+          <div class="mock-opt-body">
+            No (tell the agent what to do instead)
+            <span class="mock-zh" id="pvOpt4Zh"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Display Style & Offline Engine -->
+    <div class="card">
+      <div class="section-title">
+        <span>外觀預設與離線對照引擎（Layer 2）</span>
+        <span class="hint" id="builtinCounts">內建規則載入中…</span>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+
+      <div class="row">
+        <label>對照文字色 / 高危警示色</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="color" id="accentColor" value="#60A5FA" title="一般對照強調色" />
+          <input type="color" id="riskColor" value="#F59E0B" title="高危警示色" />
+        </div>
+      </div>
+
+      <div class="row">
+        <label>中文字級倍率 <span class="hint" id="fontScaleVal">0.88x</span></label>
+        <input type="range" id="fontScale" min="0.72" max="1.15" step="0.02" value="0.88" />
+      </div>
+
+      <div class="row">
+        <label>顯示半透明底框</label>
+        <label class="switch"><input type="checkbox" id="showCardBg" checked /><span class="track"></span></label>
+      </div>
+
+      <div class="row">
+        <label>長指令精簡顯示（中文副標以「此指令」代替長路徑）</label>
+        <label class="switch"><input type="checkbox" id="compactCommand" checked /><span class="track"></span></label>
+      </div>
+
+      <div class="row">
+        <label>本地高危關鍵字警示（刪除／工作區外／覆寫）</label>
+        <label class="switch"><input type="checkbox" id="showRiskBadges" checked /><span class="track"></span></label>
+      </div>
+    </div>
+
+    <!-- Optional Layer 3 Dynamic Risk Translator -->
+    <div class="card">
+      <div class="section-title">
+        <span>動態風險說明翻譯（Layer 3 · 可選）</span>
+        <span class="hint" id="cacheLabel">快取 0 筆</span>
+      </div>
+      <div class="row">
+        <label>翻譯後端</label>
+        <select id="providerSelect">
+          <option value="off">關閉（純離線字典 + 高危關鍵字）</option>
+          <option value="gemini">Gemini API（最準確，需 API Key）</option>
+          <option value="ollama">本機 Ollama（完全離線）</option>
+          <option value="google-free">免費翻譯端點（免金鑰，實驗性）</option>
+        </select>
+      </div>
+
+      <div id="geminiFields" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="row">
+          <label>Gemini API Key <span class="hint" id="geminiKeyHint"></span></label>
+          <input type="password" id="geminiApiKey" placeholder="留空則使用 GEMINI_API_KEY 環境變數" style="width:240px;" />
+        </div>
+        <div class="row">
+          <label>Gemini 模型</label>
+          <input type="text" id="geminiModel" value="gemini-2.5-flash-lite" style="width:240px;" />
+        </div>
+      </div>
+
+      <div id="ollamaFields" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="row">
+          <label>Ollama 端點</label>
+          <input type="text" id="ollamaEndpoint" value="http://127.0.0.1:11434" style="width:240px;" />
+        </div>
+        <div class="row">
+          <label>Ollama 模型</label>
+          <input type="text" id="ollamaModel" value="qwen2.5:3b" style="width:240px;" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="saveDynamicBtn">套用翻譯設定</button>
+        <button class="btn" id="testTranslateBtn">測試翻譯一句範例</button>
+        <button class="btn" id="clearCacheBtn">清除翻譯快取</button>
+      </div>
+      <div class="hint" id="translateTestOut"></div>
+    </div>
+
+    <!-- Custom Dictionary -->
+    <div class="card">
+      <div class="section-title">
+        <span>自訂翻譯詞條（最高優先序）</span>
+        <span class="hint">遇到新英文彈窗可隨時自行補充</span>
+      </div>
+      <div class="dict-form">
+        <input type="text" id="dictMatch" placeholder="英文原文或 Regex（例如 Allow paste?）" />
+        <input type="text" id="dictReplace" placeholder="繁體中文對照（例如 允許貼上嗎？）" />
+      </div>
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <select id="dictScope">
+            <option value="all">全部套用</option>
+            <option value="option">僅選項</option>
+            <option value="title">僅標題</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="dictRegex" />
+            <span>使用 Regex</span>
+          </label>
+        </div>
+        <button class="btn primary" id="addDictBtn">新增詞條</button>
+      </div>
+      <div class="dict-list" id="dictList"></div>
+    </div>
+
+    <!-- Diagnostic & Actions -->
+    <div class="card">
+      <div class="section-title">
+        <span>宿主控制與即時 DOM 診斷</span>
+        <span class="hint">緊急清除快捷鍵：Ctrl+Alt+Shift+Z</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="pushBtn">立即推送至宿主</button>
+        <button class="btn" id="inspectBtn">🔍 偵測目前彈窗 DOM</button>
+        <button class="btn danger" id="stripBtn">清除注入並停用</button>
+      </div>
+      <pre class="diag hidden" id="diagBox"></pre>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const boot = window.__SIDECAR_BOOT__ || {};
+      const token = boot.token || '';
+      let state = { config: null, stylePresets: {}, stylePresetIds: [] };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      async function api(path, method = 'GET', body = null) {
+        const opts = { method, headers: {} };
+        if (method !== 'GET') {
+          opts.headers['X-Sidecar-Token'] = token;
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(body || {});
+        }
+        const res = await fetch(path, opts);
+        return res.json();
+      }
+
+      function hexToRgb(hex) {
+        const c = String(hex || '#60A5FA').replace('#', '');
+        const r = parseInt(c.slice(0, 2), 16) || 96;
+        const g = parseInt(c.slice(2, 4), 16) || 165;
+        const b = parseInt(c.slice(4, 6), 16) || 250;
+        return `${r}, ${g}, ${b}`;
+      }
+
+      function renderPreview() {
+        const cfg = state.config;
+        if (!cfg) return;
+        const accentRgb = hexToRgb(cfg.accentColor);
+        const riskRgb = hexToRgb(cfg.riskColor);
+
+        const applyStyle = (el, isRisk, isTitle) => {
+          if (!cfg.enabled) {
+            el.style.display = 'none';
+            return;
+          }
+          el.style.display = 'block';
+          el.style.fontSize = `${isTitle ? Math.min(1.05, cfg.fontScale + 0.04) : cfg.fontScale}em`;
+          el.style.color = isRisk ? cfg.riskColor : isTitle ? cfg.accentColor : 'rgba(226,232,240,0.92)';
+          el.style.fontWeight = isRisk || isTitle ? '600' : '500';
+          const rgb = isRisk ? riskRgb : accentRgb;
+          if (cfg.showCardBg) {
+            el.style.background = `rgba(${rgb}, ${isRisk ? 0.14 : 0.11})`;
+            el.style.borderLeft = `${isRisk ? 3 : 2.5}px solid rgba(${rgb}, 0.9)`;
+            el.style.padding = isRisk ? '5px 9px' : '3px 8px';
+            el.style.borderRadius = '6px';
+          } else {
+            el.style.background = 'transparent';
+            el.style.borderLeft = `2px solid rgba(${rgb}, 0.75)`;
+            el.style.padding = '1px 0 1px 7px';
+            el.style.borderRadius = '0';
+          }
+        };
+
+        $('pvTitleZh').textContent = '允許「execute batch 2 file organization」嗎？';
+        applyStyle($('pvTitleZh'), false, true);
+
+        const riskBanner = cfg.showRiskBadges
+          ? '⚠ 風險提示：含刪除操作、影響工作區外檔案、批次搬移／修改既有檔案'
+          : '';
+        const dynSample =
+          cfg.dynamicTranslate.provider !== 'off'
+            ? '此腳本會在任何工作區與版本控制之外，於 D:\\ 批次搬移既有的使用者檔案與目錄，並對來源根目錄呼叫 shutil.rmtree。'
+            : '';
+        const riskText = [riskBanner, dynSample].filter(Boolean).join('\n');
+        $('pvRiskZh').textContent = riskText;
+        applyStyle($('pvRiskZh'), Boolean(riskBanner), false);
+        if (!riskText) $('pvRiskZh').style.display = 'none';
+
+        $('pvOpt1Zh').textContent = '是，僅允許這一次';
+        applyStyle($('pvOpt1Zh'), false, false);
+
+        $('pvOpt2Zh').textContent = cfg.compactCommand
+          ? '是，且在此對話中一律允許此指令'
+          : "是，且在此對話中一律允許 'python ...\\organize_batch2.py --execute'";
+        applyStyle($('pvOpt2Zh'), false, false);
+
+        $('pvOpt4Zh').textContent = '否（拒絕，並告訴代理程式改做什麼）';
+        applyStyle($('pvOpt4Zh'), false, false);
+      }
+
+      function renderPresets() {
+        const grid = $('presetGrid');
+        grid.innerHTML = '';
+        for (const id of state.stylePresetIds) {
+          const p = state.stylePresets[id];
+          if (!p) continue;
+          const btn = document.createElement('button');
+          btn.className = 'preset-btn' + (state.config?.stylePreset === id ? ' active' : '');
+          btn.innerHTML = `<span class="preset-name">${p.labelZh}</span><span class="preset-desc">${p.descZh}</span>`;
+          btn.addEventListener('click', async () => {
+            const res = await api('/api/preset', 'POST', { preset: id });
+            if (res.ok) {
+              state.config = res.config;
+              syncFormFromConfig();
+              showToast(`已切換外觀：${p.labelZh}`);
+            }
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderDictionary() {
+        const list = $('dictList');
+        const entries = state.config?.customDictionary || [];
+        if (entries.length === 0) {
+          list.innerHTML = '<div class="hint">尚無自訂詞條（已內建完整常用權限選項對照）。</div>';
+          return;
+        }
+        list.innerHTML = '';
+        for (const item of entries) {
+          const row = document.createElement('div');
+          row.className = 'dict-item';
+          const tag = item.isRegex ? '[Regex]' : '[原文]';
+          row.innerHTML = `
+            <div class="dict-item-text">
+              <div><span class="hint">${tag} (${item.scope})</span> ${escapeHtml(item.match)}</div>
+              <div class="dict-item-zh">→ ${escapeHtml(item.replacement)}</div>
+            </div>
+            <button class="btn danger" data-del="${escapeHtml(item.id)}">刪除</button>
+          `;
+          row.querySelector('[data-del]').addEventListener('click', async () => {
+            const res = await api('/api/dictionary', 'POST', { action: 'delete', id: item.id });
+            if (res.ok) {
+              state.config = res.config;
+              renderDictionary();
+              showToast('已刪除自訂詞條');
+            }
+          });
+          list.appendChild(row);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function toggleProviderFields(provider) {
+        $('geminiFields').classList.toggle('hidden', provider !== 'gemini');
+        $('ollamaFields').classList.toggle('hidden', provider !== 'ollama');
+      }
+
+      function syncFormFromConfig() {
+        const cfg = state.config;
+        if (!cfg) return;
+        $('enabledToggle').checked = Boolean(cfg.enabled);
+        $('accentColor').value = cfg.accentColor;
+        $('riskColor').value = cfg.riskColor;
+        $('fontScale').value = cfg.fontScale;
+        $('fontScaleVal').textContent = `${cfg.fontScale}x`;
+        $('showCardBg').checked = Boolean(cfg.showCardBg);
+        $('compactCommand').checked = Boolean(cfg.compactCommand);
+        $('showRiskBadges').checked = Boolean(cfg.showRiskBadges);
+
+        const dyn = cfg.dynamicTranslate || {};
+        $('providerSelect').value = dyn.provider || 'off';
+        $('geminiApiKey').value = dyn.geminiApiKey || '';
+        $('geminiModel').value = dyn.geminiModel || 'gemini-2.5-flash-lite';
+        $('geminiKeyHint').textContent = dyn.usingEnvGeminiKey
+          ? '（偵測到環境變數）'
+          : dyn.hasGeminiApiKey
+            ? '（已設定）'
+            : '';
+        $('ollamaEndpoint').value = dyn.ollamaEndpoint || 'http://127.0.0.1:11434';
+        $('ollamaModel').value = dyn.ollamaModel || 'qwen2.5:3b';
+        toggleProviderFields(dyn.provider || 'off');
+
+        renderPresets();
+        renderDictionary();
+        renderPreview();
+      }
+
+      function updateStatusPills(data) {
+        $('verLabel').textContent = `v${data.version || '1.0.0'}`;
+        const cdp = data.cdp || {};
+        const pill = $('cdpPill');
+        if (cdp.reachable) {
+          pill.className = 'pill ok';
+          pill.innerHTML = `<span class="dot"></span><span>CDP :${cdp.port}（${cdp.targetCount} 視窗）</span>`;
+        } else {
+          pill.className = 'pill warn';
+          pill.innerHTML = `<span class="dot"></span><span>CDP 未連線（:${cdp.port || 9339}）</span>`;
+        }
+        if (data.builtinCounts) {
+          $('builtinCounts').textContent = `內建 ${data.builtinCounts.titleRules} 標題 / ${data.builtinCounts.optionRules} 選項 / ${data.builtinCounts.riskRules} 高危規則`;
+        }
+        $('cacheLabel').textContent = `快取 ${data.cacheSize || 0} 筆`;
+
+        const hs = cdp.hostStatus;
+        if (hs && (hs.prismDetected || hs.selectContrastDetected)) {
+          const names = [];
+          if (hs.selectContrastDetected) names.push('Select Contrast');
+          if (hs.prismDetected) names.push('Wallpaper Prism');
+          $('coexistPill').classList.remove('hidden');
+          $('coexistPill').className = 'pill ok';
+          $('coexistPill').textContent = `已共存：${names.join(' + ')}`;
+        }
+      }
+
+      async function savePatch(patch, toastMsg) {
+        const res = await api('/api/config', 'POST', patch);
+        if (res.ok) {
+          state.config = res.config;
+          syncFormFromConfig();
+          updateStatusPills({ ...state, cdp: res.cdp });
+          if (toastMsg) showToast(toastMsg);
+        } else {
+          showToast(res.error || '更新失敗');
+        }
+      }
+
+      async function init() {
+        const data = await api('/api/status');
+        if (!data.ok) return;
+        state = data;
+        syncFormFromConfig();
+        updateStatusPills(data);
+      }
+
+      $('enabledToggle').addEventListener('change', (e) => savePatch({ enabled: e.target.checked }, e.target.checked ? '已啟用繁中對照' : '已暫停繁中對照'));
+      $('accentColor').addEventListener('change', (e) => savePatch({ accentColor: e.target.value }, '已更新對照強調色'));
+      $('riskColor').addEventListener('change', (e) => savePatch({ riskColor: e.target.value }, '已更新高危警示色'));
+      $('fontScale').addEventListener('input', (e) => {
+        $('fontScaleVal').textContent = `${e.target.value}x`;
+        if (state.config) {
+          state.config.fontScale = Number(e.target.value);
+          renderPreview();
+        }
+      });
+      $('fontScale').addEventListener('change', (e) => savePatch({ fontScale: Number(e.target.value) }, '已更新字級倍率'));
+      $('showCardBg').addEventListener('change', (e) => savePatch({ showCardBg: e.target.checked }, '已更新底框樣式'));
+      $('compactCommand').addEventListener('change', (e) => savePatch({ compactCommand: e.target.checked }, '已更新指令顯示模式'));
+      $('showRiskBadges').addEventListener('change', (e) => savePatch({ showRiskBadges: e.target.checked }, '已更新高危警示開關'));
+
+      $('providerSelect').addEventListener('change', (e) => {
+        toggleProviderFields(e.target.value);
+        if (state.config) {
+          state.config.dynamicTranslate.provider = e.target.value;
+          renderPreview();
+        }
+      });
+
+      $('saveDynamicBtn').addEventListener('click', () => {
+        savePatch(
+          {
+            dynamicTranslate: {
+              provider: $('providerSelect').value,
+              geminiApiKey: $('geminiApiKey').value.trim(),
+              geminiModel: $('geminiModel').value.trim(),
+              ollamaEndpoint: $('ollamaEndpoint').value.trim(),
+              ollamaModel: $('ollamaModel').value.trim(),
+            },
+          },
+          '已套用動態翻譯設定',
+        );
+      });
+
+      $('testTranslateBtn').addEventListener('click', async () => {
+        $('translateTestOut').textContent = '測試翻譯中…';
+        const res = await api('/api/translate/test', 'POST', {
+          dynamicTranslate: {
+            provider: $('providerSelect').value,
+            geminiApiKey: $('geminiApiKey').value.trim(),
+            geminiModel: $('geminiModel').value.trim(),
+            ollamaEndpoint: $('ollamaEndpoint').value.trim(),
+            ollamaModel: $('ollamaModel').value.trim(),
+          },
+        });
+        if (res.ok) {
+          $('translateTestOut').textContent = `✓ [${res.provider}] ${res.zh}`;
+        } else if (res.skipped) {
+          $('translateTestOut').textContent = '目前為「關閉（純離線）」模式，無需連網翻譯。';
+        } else {
+          $('translateTestOut').textContent = `✗ 測試失敗：${res.error || '未知錯誤'}`;
+        }
+      });
+
+      $('clearCacheBtn').addEventListener('click', async () => {
+        const res = await api('/api/cache/clear', 'POST');
+        if (res.ok) {
+          $('cacheLabel').textContent = '快取 0 筆';
+          showToast('已清除翻譯快取');
+        }
+      });
+
+      $('addDictBtn').addEventListener('click', async () => {
+        const match = $('dictMatch').value.trim();
+        const replacement = $('dictReplace').value.trim();
+        if (!match || !replacement) {
+          showToast('請填寫英文原文與繁中對照');
+          return;
+        }
+        const res = await api('/api/dictionary', 'POST', {
+          action: 'add',
+          match,
+          replacement,
+          isRegex: $('dictRegex').checked,
+          scope: $('dictScope').value,
+        });
+        if (res.ok) {
+          state.config = res.config;
+          $('dictMatch').value = '';
+          $('dictReplace').value = '';
+          $('dictRegex').checked = false;
+          renderDictionary();
+          showToast('已新增自訂詞條並推送');
+        } else {
+          showToast(res.error || '新增失敗');
+        }
+      });
+
+      $('pushBtn').addEventListener('click', async () => {
+        const res = await api('/api/push', 'POST');
+        updateStatusPills({ ...state, cdp: res.cdp });
+        showToast(res.push?.ok ? '已推送至宿主視窗' : res.cdp?.lastError || '推送失敗');
+      });
+
+      $('inspectBtn').addEventListener('click', async () => {
+        const box = $('diagBox');
+        box.classList.remove('hidden');
+        box.textContent = '正在偵測宿主視窗 DOM…';
+        const res = await api('/api/inspect', 'POST');
+        box.textContent = JSON.stringify(res, null, 2);
+      });
+
+      $('stripBtn').addEventListener('click', async () => {
+        const res = await api('/api/strip', 'POST');
+        if (res.ok) {
+          state.config = res.config;
+          syncFormFromConfig();
+          updateStatusPills({ ...state, cdp: res.cdp });
+          showToast('已清除所有注入樣式與屬性');
+        }
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>

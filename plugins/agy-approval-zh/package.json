@@ -1,0 +1,16 @@
+{
+  "name": "agy-approval-zh",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Antigravity Sidecar + Rules plugin for Traditional Chinese bilingual annotations on permission and approval dialogs.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node sidecars/approval_zh_studio/main.mjs",
+    "test": "node test/verify.mjs",
+    "install:local": "node scripts/install-local.mjs",
+    "uninstall:local": "node scripts/install-local.mjs --uninstall"
+  }
+}

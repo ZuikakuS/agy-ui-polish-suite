@@ -1,0 +1,13 @@
+{
+  "name": "agy-select-contrast",
+  "displayName": "Select Contrast",
+  "description": "High-contrast selection enhancer for Antigravity multi-select and option menus — coexists seamlessly with Wallpaper Prism with zero app.asar modifications and zero agent token overhead.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "author": "AGY UI Polish",
+  "suggestedPrompts": [
+    "Open the Select Contrast control panel",
+    "Check Select Contrast status and inspect current menu options",
+    "Switch Select Contrast to Vivid, Emerald, or Neon preset"
+  ]
+}

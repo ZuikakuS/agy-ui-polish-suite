@@ -1,0 +1,15 @@
+{
+  "name": "agy-sidebar-craft",
+  "displayName": "Sidebar Craft（側邊欄霓虹美化）",
+  "description": "Chromatic project rails, tinted folder icons, clear visual hierarchy, and glow-framed selection polish for Antigravity's left sidebar — coexists cleanly with Wallpaper Prism and Select Contrast with zero app.asar edits.",
+  "version": "1.1.0",
+  "logo": "assets/logo.svg",
+  "author": "ZuikakuS",
+  "homepage": "https://github.com/ZuikakuS/agy-ui-polish-suite",
+  "repository": "https://github.com/ZuikakuS/agy-ui-polish-suite",
+  "suggestedPrompts": [
+    "開啟 Sidebar Craft 側邊欄美化控制面板",
+    "檢查 Sidebar Craft 狀態並偵測目前側邊欄專案與 DOM 結構",
+    "幫我切換 Sidebar Craft 調色盤或替指定專案自訂色票"
+  ]
+}

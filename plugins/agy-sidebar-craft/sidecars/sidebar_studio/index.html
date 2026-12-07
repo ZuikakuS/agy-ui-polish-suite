@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sidebar Craft — 側邊欄霓虹美化</title>
+  <!-- __SIDECAR_BOOT__ -->
+  <style>
+    :root {
+      --bg: #0d1017;
+      --card: #141824;
+      --card-2: #1b2030;
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Microsoft YaHei UI', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .title-block { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .ver { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.10); }
+    .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.10); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .track {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 150ms ease;
+    }
+    .switch input:checked + .track { background: var(--accent); border-color: var(--accent); }
+    .switch input:checked + .track::after { transform: translateX(18px); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .toast { font-size: 11.5px; color: var(--ok); min-height: 16px; font-weight: 500; }
+
+    /* Interactive Sidebar Preview */
+    .preview-backdrop {
+      background:
+        radial-gradient(ellipse 85% 65% at 20% 15%, rgba(99, 102, 241, 0.26), transparent 62%),
+        radial-gradient(ellipse 80% 60% at 85% 85%, rgba(56, 189, 248, 0.22), transparent 62%),
+        #0b0d14;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+    }
+    .mock-sb {
+      width: 100%;
+      max-width: 310px;
+      background: rgba(12, 14, 21, 0.74);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12.5px;
+    }
+    .mock-cta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      color: #f8fafc;
+      font-size: 12.5px;
+      margin-bottom: 3px;
+    }
+    .mock-sec {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #8b99b0;
+      padding: 4px 6px 2px;
+    }
+    .mock-sec-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(148,163,184,0.28), transparent);
+    }
+    .mock-proj-group { display: flex; flex-direction: column; gap: 2px; }
+    .mock-proj-hdr {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-weight: 650;
+      color: #f8fafc;
+    }
+    .mock-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 9px 5px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      color: #a9b6ca;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 120ms ease;
+    }
+    .mock-row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mock-time { font-size: 11px; color: #64748b; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    .mock-footer {
+      margin-top: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Presets & Palettes */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .choice-btn {
+      text-align: left;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .choice-btn:hover { border-color: rgba(255, 255, 255, 0.24); }
+    .choice-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .choice-head { font-weight: 700; font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .choice-desc { font-size: 11px; color: var(--muted); }
+    .pal-dots { display: flex; gap: 3px; flex-wrap: wrap; }
+    .pal-dot { width: 10px; height: 10px; border-radius: 999px; }
+
+    /* Project Color Editor */
+    .proj-list { display: flex; flex-direction: column; gap: 6px; max-height: 250px; overflow: auto; }
+    .proj-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    .proj-meta { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .proj-bar { width: 4px; height: 22px; border-radius: 99px; flex-shrink: 0; }
+    .proj-name { font-weight: 600; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .proj-tag { font-size: 10.5px; color: var(--muted); flex-shrink: 0; }
+    .proj-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .add-proj-row { display: flex; gap: 6px; align-items: center; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: #0b0d13;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    input[type="color"] {
+      width: 28px;
+      height: 24px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Controls & Sliders */
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row label { color: var(--text); font-size: 12.5px; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; }
+    .slider-val { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .seg { display: inline-flex; background: #0b0d13; border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
+    .seg button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .seg button.active { background: rgba(56, 189, 248, 0.22); color: #fff; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .btn:hover { border-color: rgba(255, 255, 255, 0.28); background: #23283a; }
+    .btn.primary { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.55); color: #e0f2fe; }
+    .btn.danger { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.4); color: #fecaca; }
+    .btn.xs { padding: 3px 7px; font-size: 11px; }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      background: #0b0d13;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: 'Cascadia Code', 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    pre.diag {
+      margin: 0;
+      max-height: 220px;
+      overflow: auto;
+      background: #0b0d13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: 'Cascadia Code', 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .footer { font-size: 11px; color: var(--muted); text-align: center; padding-top: 2px; }
+    kbd { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 10.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title-block">
+        <div class="title">Sidebar Craft <span class="ver" id="verLabel">v1.0.0</span></div>
+        <div class="badges">
+          <span class="pill" id="cdpBadge"><span class="dot"></span>偵測 CDP 中…</span>
+          <span class="pill ok" id="prismBadge" style="display:none;"><span class="dot"></span>Wallpaper Prism 玻璃共存中</span>
+        </div>
+      </div>
+      <label class="switch" title="啟用或停用側邊欄美化">
+        <input type="checkbox" id="enabledToggle" />
+        <span class="track"></span>
+      </label>
+    </div>
+
+    <!-- Live Interactive Preview -->
+    <div class="card">
+      <div class="section-title">
+        <span>即時互動預覽（點擊對話列切換選中效果）</span>
+        <span class="toast" id="saveToast"></span>
+      </div>
+      <div class="preview-backdrop">
+        <div class="mock-sb" id="previewSb"></div>
+      </div>
+    </div>
+
+    <!-- Style Presets -->
+    <div class="card">
+      <div class="section-title">側邊欄風格預設</div>
+      <div class="grid-2" id="presetsGrid"></div>
+    </div>
+
+    <!-- Color Palettes -->
+    <div class="card">
+      <div class="section-title">專案自動配色調色盤（10 色穩定雜湊）</div>
+      <div class="grid-2" id="palettesGrid"></div>
+    </div>
+
+    <!-- Per-Project Custom Colors -->
+    <div class="card">
+      <div class="section-title">
+        <span>個別專案專屬配色表</span>
+        <button type="button" class="btn xs" id="btnRescanProjects">↻ 重新偵測專案</button>
+      </div>
+      <div class="proj-list" id="projList"></div>
+      <div class="add-proj-row">
+        <input type="text" id="newProjName" placeholder="手動輸入專案名稱（例：Web 專案）" />
+        <input type="color" id="newProjColor" value="#38BDF8" />
+        <button type="button" class="btn primary xs" id="btnAddProjColor">套用色票</button>
+      </div>
+    </div>
+
+    <!-- Fine-Tuning Sliders & Toggles -->
+    <div class="card">
+      <div class="section-title">細部參數與分區開關</div>
+
+      <div class="row">
+        <label>列表行距密度</label>
+        <div class="seg" id="densitySeg">
+          <button type="button" data-density="compact">緊湊</button>
+          <button type="button" data-density="balanced">平衡</button>
+          <button type="button" data-density="comfortable">舒適</button>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>左側專案色帶寬度</span><span class="slider-val" id="valRailW">3px</span></div>
+        <input type="range" id="railWidth" min="0" max="5" step="1" value="3" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>專案標頭底色濃淡</span><span class="slider-val" id="valHdrTint">20%</span></div>
+        <input type="range" id="headerTintAlpha" min="0" max="42" step="1" value="20" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>選中列底色強度</span><span class="slider-val" id="valSelBg">30%</span></div>
+        <input type="range" id="selectedBgAlpha" min="5" max="60" step="1" value="30" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>選中列邊框亮度</span><span class="slider-val" id="valSelBorder">86%</span></div>
+        <input type="range" id="selectedBorderAlpha" min="10" max="100" step="1" value="86" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>選中列外光暈強度</span><span class="slider-val" id="valSelGlow">50%</span></div>
+        <input type="range" id="selectedGlowAlpha" min="0" max="85" step="1" value="50" />
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="vividGlow">超鮮豔發光強化（色帶光暈＋漸層標頭）</label>
+          <div class="sub">讓高飽和色系在深色與毛玻璃側邊欄上更亮眼突出</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="vividGlow" /><span class="track"></span></label>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="selectedFollowProjectColor">選中對話列跟隨所屬專案色</label>
+          <div class="sub">關閉後可改用統一固定聚焦色</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="selectedFollowProjectColor" /><span class="track"></span></label>
+      </div>
+
+      <div class="row" id="fixedAccentRow">
+        <div>
+          <label for="fixedAccentColor">全域／獨立對話聚焦色</label>
+          <div class="sub">用於「對話」區或關閉跟隨專案色時</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label class="sub" style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="followPrismAccent" /> 跟隨 Prism
+          </label>
+          <input type="color" id="fixedAccentColor" value="#60A5FA" />
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="colorizeFolderIcons">資料夾圖示同步專案著色</label>
+        <label class="switch"><input type="checkbox" id="colorizeFolderIcons" /><span class="track"></span></label>
+      </div>
+
+      <div class="row">
+        <label for="polishTopNav">美化頂部操作區（+ 新增對話 漸層按鈕）</label>
+        <label class="switch"><input type="checkbox" id="polishTopNav" /><span class="track"></span></label>
+      </div>
+
+      <div class="row">
+        <label for="polishSectionHeaders">去框化「專案／對話」區段標題與漸層線</label>
+        <label class="switch"><input type="checkbox" id="polishSectionHeaders" /><span class="track"></span></label>
+      </div>
+
+      <div class="row">
+        <label for="polishFooter">美化底部「設定」分隔列</label>
+        <label class="switch"><input type="checkbox" id="polishFooter" /><span class="track"></span></label>
+      </div>
+
+      <div class="row">
+        <label for="tabularTimestamps">時間標記（5d/6d）等寬對齊</label>
+        <label class="switch"><input type="checkbox" id="tabularTimestamps" /><span class="track"></span></label>
+      </div>
+    </div>
+
+    <!-- Host Sync & DOM Inspector -->
+    <div class="card">
+      <div class="section-title">宿主連線與側邊欄 DOM 診斷</div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnPush">⚡ 立即同步主視窗</button>
+        <button type="button" class="btn" id="btnInspect">🔍 偵測目前側邊欄 DOM</button>
+        <button type="button" class="btn danger" id="btnStrip">✕ 暫時還原原生外觀</button>
+      </div>
+      <pre class="diag" id="diagBox" style="display:none;"></pre>
+    </div>
+
+    <!-- Custom CSS -->
+    <details class="card">
+      <summary class="section-title" style="cursor:pointer;">進階：附加自訂側邊欄 CSS（選用）</summary>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+        <textarea id="customCss" placeholder="/* 例：微調特定專案或字距 */"></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="btnSaveCss">套用自訂 CSS</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="footer">
+      緊急還原快捷鍵：<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> · 零修改 app.asar · 零 Token 消耗
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const boot = window.__SIDECAR_BOOT__ || {};
+      const token = params.get('token') || boot.token || '';
+
+      const SAMPLE_PROJECTS = [
+        { name: '設計系統', rows: [{ id: 'p1', title: '設計 Token 與元件規範', time: '5d' }] },
+        {
+          name: 'Web 專案',
+          rows: [
+            { id: 'p2', title: '首頁互動元件與樣式調整', time: '5d' },
+            { id: 'p3', title: '側邊欄視覺層級與對比優化', time: '6d' },
+          ],
+        },
+        { name: '後端 API 服務', rows: [{ id: 'p4', title: 'API 路由與權限驗證重構', time: '6d' }] },
+      ];
+      const SAMPLE_STANDALONE = [{ id: 's1', title: 'Installed Plugins Summary', time: '5d' }];
+
+      let state = {
+        config: null,
+        stylePresets: {},
+        stylePresetIds: [],
+        palettes: {},
+        paletteIds: [],
+        discoveredProjects: [],
+        previewSelectedId: 'p3',
+      };
+      let saveTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+      const toast = (msg) => {
+        const el = $('saveToast');
+        el.textContent = msg;
+        if (msg) setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 1800);
+      };
+
+      async function api(method, path, body) {
+        const headers = {};
+        if (token) headers['X-Sidecar-Token'] = token;
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
+        const res = await fetch(path, {
+          method,
+          headers,
+          body: body !== undefined ? JSON.stringify(body) : undefined,
+        });
+        return res.json();
+      }
+
+      function fnv1a(str) {
+        const s = String(str || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        let h = 0x811c9dc5;
+        for (let i = 0; i < s.length; i += 1) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 0x01000193) >>> 0;
+        }
+        return h >>> 0;
+      }
+
+      function hexToRgb(hex) {
+        const h = String(hex || '#60A5FA').replace('#', '');
+        if (h.length !== 6) return '96, 165, 250';
+        return `${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)}`;
+      }
+
+      function getProjectColor(name, cfg) {
+        const pal = state.palettes[cfg.paletteId]?.colors || ['#38BDF8', '#F59E0B', '#EC4899', '#60A5FA', '#A78BFA', '#34D399'];
+        const autoHex = pal[fnv1a(name) % pal.length];
+        const custom = cfg.projectColors && cfg.projectColors[name];
+        return { hex: custom || autoHex, autoHex, isCustom: Boolean(custom) };
+      }
+
+      function renderPreview(cfg) {
+        const root = $('previewSb');
+        if (!cfg) return;
+        const densityPad = cfg.density === 'compact' ? '3.5px' : cfg.density === 'comfortable' ? '6.5px' : '5px';
+        const globalHex = cfg.fixedAccentColor || '#60A5FA';
+        const globalRgb = hexToRgb(globalHex);
+
+        const ctaStyle = cfg.enabled && cfg.polishTopNav
+          ? `background:linear-gradient(95deg,rgba(${globalRgb},0.22),rgba(168,85,247,0.18));border:1px solid rgba(${globalRgb},0.46);font-weight:600;`
+          : `background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);`;
+
+        const secStyle = cfg.enabled && !cfg.polishSectionHeaders
+          ? `background:rgba(16,18,26,0.9);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:4px 8px;margin-top:4px;`
+          : '';
+
+        const projHtml = SAMPLE_PROJECTS.map((p) => {
+          const col = getProjectColor(p.name, cfg);
+          const rgb = hexToRgb(col.hex);
+          let groupStyle = '';
+          let hdrStyle = '';
+          if (!cfg.enabled) {
+            hdrStyle = 'background:rgba(16,18,26,0.9);border:1px solid rgba(255,255,255,0.08);color:#8a95a8;font-weight:500;';
+          } else if (cfg.stylePreset === 'chromatic') {
+            const railGlow = cfg.vividGlow ? `box-shadow:-2px 0 10px -2px rgba(${rgb},0.58);` : '';
+            const hdrBd = Math.min(0.85, cfg.vividGlow ? cfg.headerTintAlpha * 2.3 : cfg.headerTintAlpha * 1.4).toFixed(3);
+            groupStyle = `${cfg.railWidth > 0 ? `border-left:${cfg.railWidth}px solid ${col.hex};` : ''}${railGlow}padding-left:5px;margin-left:3px;margin-bottom:4px;`;
+            hdrStyle = `background:rgba(${rgb},${cfg.headerTintAlpha});border:1px solid rgba(${rgb},${hdrBd});padding-top:${densityPad};padding-bottom:${densityPad};`;
+          } else if (cfg.stylePreset === 'frosted-cards') {
+            groupStyle = 'background:rgba(24,27,39,0.58);border:1px solid rgba(255,255,255,0.09);border-radius:10px;padding:4px;margin-bottom:5px;';
+            hdrStyle = `background:rgba(${rgb},${cfg.headerTintAlpha});border-bottom:1px solid rgba(255,255,255,0.06);padding-top:${densityPad};padding-bottom:${densityPad};`;
+          } else {
+            hdrStyle = `padding-top:${densityPad};padding-bottom:${densityPad};`;
+          }
+
+          const iconColor = cfg.enabled && cfg.colorizeFolderIcons ? col.hex : '#94a3b8';
+          const rowsHtml = p.rows.map((r) => {
+            const isSel = state.previewSelectedId === r.id;
+            const selHex = cfg.selectedFollowProjectColor ? col.hex : globalHex;
+            const selRgb = hexToRgb(selHex);
+            const rowStyle = isSel && cfg.enabled
+              ? `background:linear-gradient(90deg,rgba(${selRgb},${cfg.selectedBgAlpha}),rgba(${selRgb},${(cfg.selectedBgAlpha * 0.42).toFixed(3)}));border-color:rgba(${selRgb},${cfg.selectedBorderAlpha});color:#fff;font-weight:600;box-shadow:0 2px 10px -3px rgba(${selRgb},${cfg.selectedGlowAlpha});padding-top:${densityPad};padding-bottom:${densityPad};`
+              : isSel
+                ? `background:rgba(255,255,255,0.08);color:#fff;padding-top:${densityPad};padding-bottom:${densityPad};`
+                : `padding-top:${densityPad};padding-bottom:${densityPad};`;
+            const indicator = isSel && cfg.enabled
+              ? `<span style="position:absolute;left:3px;top:5px;bottom:5px;width:3px;border-radius:99px;background:${selHex};"></span>`
+              : '';
+            return `<div class="mock-row" data-mock-id="${r.id}" style="${rowStyle}">${indicator}<span class="mock-row-title">${r.title}</span><span class="mock-time">${r.time}</span></div>`;
+          }).join('');
+
+          const treeBorder = cfg.enabled && (cfg.stylePreset === 'aurora-tree' || cfg.stylePreset === 'crystal-prism') && cfg.railWidth > 0
+            ? `border-left:${Math.min(2, cfg.railWidth)}px solid rgba(${rgb},0.35);margin-left:10px;padding-left:6px;`
+            : '';
+
+          return `
+            <div class="mock-proj-group" style="${groupStyle}">
+              <div class="mock-proj-hdr" style="${hdrStyle}">
+                <span style="color:${iconColor};font-size:13px;">▣</span>
+                <span>${p.name}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:2px;${treeBorder}">${rowsHtml}</div>
+            </div>`;
+        }).join('');
+
+        const standaloneHtml = SAMPLE_STANDALONE.map((r) => {
+          const isSel = state.previewSelectedId === r.id;
+          const rowStyle = isSel && cfg.enabled
+            ? `background:linear-gradient(90deg,rgba(${globalRgb},${cfg.selectedBgAlpha}),rgba(${globalRgb},${(cfg.selectedBgAlpha * 0.42).toFixed(3)}));border-color:rgba(${globalRgb},${cfg.selectedBorderAlpha});color:#fff;font-weight:600;padding-top:${densityPad};padding-bottom:${densityPad};`
+            : `padding-top:${densityPad};padding-bottom:${densityPad};`;
+          const indicator = isSel && cfg.enabled
+            ? `<span style="position:absolute;left:3px;top:5px;bottom:5px;width:3px;border-radius:99px;background:${globalHex};"></span>`
+            : '';
+          return `<div class="mock-row" data-mock-id="${r.id}" style="${rowStyle}">${indicator}<span class="mock-row-title">${r.title}</span><span class="mock-time">${r.time}</span></div>`;
+        }).join('');
+
+        const footerStyle = cfg.enabled && cfg.polishFooter ? 'border-top:1px solid rgba(255,255,255,0.09);padding-top:8px;' : '';
+
+        root.innerHTML = `
+          <div class="mock-cta" style="${ctaStyle}"><span>＋</span><span>新增對話</span></div>
+          <div class="mock-sec" style="${secStyle}"><span>專案</span>${cfg.enabled && cfg.polishSectionHeaders ? '<span class="mock-sec-line"></span>' : ''}</div>
+          ${projHtml}
+          <div class="mock-sec" style="${secStyle}"><span>對話</span>${cfg.enabled && cfg.polishSectionHeaders ? '<span class="mock-sec-line"></span>' : ''}</div>
+          ${standaloneHtml}
+          <div class="mock-footer" style="${footerStyle}"><span>⚙</span><span>設定</span></div>
+        `;
+
+        root.querySelectorAll('[data-mock-id]').forEach((el) => {
+          el.addEventListener('click', () => {
+            state.previewSelectedId = el.getAttribute('data-mock-id');
+            renderPreview(state.config);
+          });
+        });
+      }
+
+      function renderCdpStatus(cdp) {
+        const badge = $('cdpBadge');
+        const prism = $('prismBadge');
+        if (cdp && cdp.reachable) {
+          badge.className = 'pill ok';
+          badge.innerHTML = `<span class="dot"></span>CDP 已連線 (:${cdp.port})`;
+        } else {
+          badge.className = 'pill warn';
+          badge.innerHTML = `<span class="dot"></span>CDP 待命中 (:${cdp?.port || 9339})`;
+        }
+        prism.style.display = cdp?.hostStatus?.prismDetected ? 'inline-flex' : 'none';
+        if (Array.isArray(cdp?.hostStatus?.discoveredProjects)) {
+          state.discoveredProjects = cdp.hostStatus.discoveredProjects;
+        }
+      }
+
+      function renderPresets(cfg) {
+        const grid = $('presetsGrid');
+        grid.innerHTML = '';
+        for (const id of state.stylePresetIds) {
+          const p = state.stylePresets[id];
+          if (!p) continue;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn' + (cfg.stylePreset === id ? ' active' : '');
+          btn.innerHTML = `<div class="choice-head"><span>${p.labelZh}</span></div><div class="choice-desc">${p.descZh}</div>`;
+          btn.addEventListener('click', async () => {
+            const res = await api('POST', '/api/preset', { preset: id });
+            if (res.ok) {
+              state.config = res.config;
+              renderCdpStatus(res.cdp);
+              syncControls(res.config);
+              toast(`已套用「${p.labelZh}」`);
+            }
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderPalettes(cfg) {
+        const grid = $('palettesGrid');
+        grid.innerHTML = '';
+        for (const id of state.paletteIds) {
+          const pal = state.palettes[id];
+          if (!pal) continue;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn' + (cfg.paletteId === id ? ' active' : '');
+          const dots = pal.colors.map((c) => `<span class="pal-dot" style="background:${c};box-shadow:0 0 6px -1px ${c};"></span>`).join('');
+          btn.innerHTML = `<div class="choice-head"><span>${pal.labelZh}</span></div><div class="pal-dots">${dots}</div>`;
+          btn.addEventListener('click', () => patchConfig({ paletteId: id }, true));
+          grid.appendChild(btn);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderProjectColors(cfg) {
+        const listEl = $('projList');
+        const map = new Map();
+        for (const dp of state.discoveredProjects || []) {
+          if (!dp || !dp.name) continue;
+          map.set(dp.name, { name: dp.name, childCount: dp.childCount || 0, fromHost: true });
+        }
+        for (const name of Object.keys(cfg.projectColors || {})) {
+          if (!map.has(name)) map.set(name, { name, childCount: 0, fromHost: false });
+        }
+
+        const entries = Array.from(map.values());
+        if (entries.length === 0) {
+          listEl.innerHTML = '<div class="sub">尚未偵測到側邊欄專案（請確認 CDP 已連線後點右上角「重新偵測專案」，或直接於下方手動新增）。</div>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        for (const item of entries) {
+          const col = getProjectColor(item.name, cfg);
+          const safeName = escapeHtml(item.name);
+          const safeHex = escapeHtml(col.hex);
+          const row = document.createElement('div');
+          row.className = 'proj-item';
+          row.innerHTML = `
+            <div class="proj-meta">
+              <span class="proj-bar" style="background:${safeHex}"></span>
+              <span class="proj-name" title="${safeName}">${safeName}</span>
+              <span class="proj-tag">${col.isCustom ? '自訂' : '自動'}${item.fromHost ? ` · ${Number(item.childCount) || 0} 對話` : ''}</span>
+            </div>
+            <div class="proj-actions">
+              <input type="color" value="${safeHex}" />
+              ${col.isCustom ? '<button type="button" class="btn xs" data-reset="1">還原</button>' : ''}
+            </div>
+          `;
+          const colorInput = row.querySelector('input[type="color"]');
+          colorInput.addEventListener('change', async (e) => {
+            const res = await api('POST', '/api/project-color', { project: item.name, color: e.target.value });
+            if (res.ok) {
+              state.config = res.config;
+              renderCdpStatus(res.cdp);
+              syncControls(res.config);
+              toast(`已更新「${item.name}」顏色`);
+            }
+          });
+          const resetBtn = row.querySelector('[data-reset]');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', async () => {
+              const res = await api('POST', '/api/project-color', { project: item.name, reset: true });
+              if (res.ok) {
+                state.config = res.config;
+                renderCdpStatus(res.cdp);
+                syncControls(res.config);
+                toast(`已還原「${item.name}」自動配色`);
+              }
+            });
+          }
+          listEl.appendChild(row);
+        }
+      }
+
+      function syncControls(cfg) {
+        $('enabledToggle').checked = Boolean(cfg.enabled);
+        $('railWidth').value = cfg.railWidth;
+        $('valRailW').textContent = `${cfg.railWidth}px`;
+        const htPct = Math.round(cfg.headerTintAlpha * 100);
+        $('headerTintAlpha').value = htPct;
+        $('valHdrTint').textContent = `${htPct}%`;
+        const sbPct = Math.round(cfg.selectedBgAlpha * 100);
+        $('selectedBgAlpha').value = sbPct;
+        $('valSelBg').textContent = `${sbPct}%`;
+        const sbdPct = Math.round(cfg.selectedBorderAlpha * 100);
+        $('selectedBorderAlpha').value = sbdPct;
+        $('valSelBorder').textContent = `${sbdPct}%`;
+        const sgPct = Math.round(cfg.selectedGlowAlpha * 100);
+        $('selectedGlowAlpha').value = sgPct;
+        $('valSelGlow').textContent = `${sgPct}%`;
+
+        $('vividGlow').checked = Boolean(cfg.vividGlow);
+        $('selectedFollowProjectColor').checked = Boolean(cfg.selectedFollowProjectColor);
+        $('followPrismAccent').checked = Boolean(cfg.followPrismAccent);
+        $('fixedAccentColor').value = cfg.fixedAccentColor;
+        $('colorizeFolderIcons').checked = Boolean(cfg.colorizeFolderIcons);
+        $('polishTopNav').checked = Boolean(cfg.polishTopNav);
+        $('polishSectionHeaders').checked = Boolean(cfg.polishSectionHeaders);
+        $('polishFooter').checked = Boolean(cfg.polishFooter);
+        $('tabularTimestamps').checked = Boolean(cfg.tabularTimestamps);
+        $('customCss').value = cfg.customCss || '';
+
+        document.querySelectorAll('#densitySeg button').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-density') === cfg.density);
+        });
+
+        renderPresets(cfg);
+        renderPalettes(cfg);
+        renderProjectColors(cfg);
+        renderPreview(cfg);
+      }
+
+      function patchConfig(patch, immediate = false) {
+        if (!state.config) return;
+        state.config = { ...state.config, ...patch };
+        syncControls(state.config);
+        const flush = async () => {
+          const res = await api('POST', '/api/config', patch);
+          if (res.ok) {
+            state.config = res.config;
+            renderCdpStatus(res.cdp);
+            renderProjectColors(res.config);
+            toast('已即時同步');
+          }
+        };
+        clearTimeout(saveTimer);
+        if (immediate) void flush();
+        else saveTimer = setTimeout(flush, 90);
+      }
+
+      // Bindings
+      $('enabledToggle').addEventListener('change', (e) => patchConfig({ enabled: e.target.checked }, true));
+      document.querySelectorAll('#densitySeg button').forEach((b) => {
+        b.addEventListener('click', () => patchConfig({ density: b.getAttribute('data-density') }, true));
+      });
+      $('railWidth').addEventListener('input', (e) => patchConfig({ railWidth: Number(e.target.value) }));
+      $('headerTintAlpha').addEventListener('input', (e) => patchConfig({ headerTintAlpha: Number(e.target.value) / 100 }));
+      $('selectedBgAlpha').addEventListener('input', (e) => patchConfig({ selectedBgAlpha: Number(e.target.value) / 100 }));
+      $('selectedBorderAlpha').addEventListener('input', (e) => patchConfig({ selectedBorderAlpha: Number(e.target.value) / 100 }));
+      $('selectedGlowAlpha').addEventListener('input', (e) => patchConfig({ selectedGlowAlpha: Number(e.target.value) / 100 }));
+      $('vividGlow').addEventListener('change', (e) => patchConfig({ vividGlow: e.target.checked }, true));
+      $('selectedFollowProjectColor').addEventListener('change', (e) => patchConfig({ selectedFollowProjectColor: e.target.checked }, true));
+      $('followPrismAccent').addEventListener('change', (e) => patchConfig({ followPrismAccent: e.target.checked }, true));
+      $('fixedAccentColor').addEventListener('input', (e) => patchConfig({ fixedAccentColor: e.target.value, followPrismAccent: false }));
+      $('colorizeFolderIcons').addEventListener('change', (e) => patchConfig({ colorizeFolderIcons: e.target.checked }, true));
+      $('polishTopNav').addEventListener('change', (e) => patchConfig({ polishTopNav: e.target.checked }, true));
+      $('polishSectionHeaders').addEventListener('change', (e) => patchConfig({ polishSectionHeaders: e.target.checked }, true));
+      $('polishFooter').addEventListener('change', (e) => patchConfig({ polishFooter: e.target.checked }, true));
+      $('tabularTimestamps').addEventListener('change', (e) => patchConfig({ tabularTimestamps: e.target.checked }, true));
+      $('btnSaveCss').addEventListener('click', () => patchConfig({ customCss: $('customCss').value }, true));
+
+      $('btnAddProjColor').addEventListener('click', async () => {
+        const name = $('newProjName').value.trim();
+        if (!name) return;
+        const color = $('newProjColor').value;
+        const res = await api('POST', '/api/project-color', { project: name, color });
+        if (res.ok) {
+          $('newProjName').value = '';
+          state.config = res.config;
+          renderCdpStatus(res.cdp);
+          syncControls(res.config);
+          toast(`已設定「${name}」色票`);
+        }
+      });
+
+      $('btnRescanProjects').addEventListener('click', async () => {
+        const res = await api('POST', '/api/inspect', {});
+        if (res.ok && Array.isArray(res.discoveredProjects)) {
+          state.discoveredProjects = res.discoveredProjects;
+          renderProjectColors(state.config);
+          toast(`偵測到 ${res.discoveredProjects.length} 個專案`);
+        } else {
+          toast(res.error || '無法偵測專案');
+        }
+      });
+
+      $('btnPush').addEventListener('click', async () => {
+        const res = await api('POST', '/api/push', {});
+        renderCdpStatus(res.cdp);
+        if (state.config) renderProjectColors(state.config);
+        toast(res.push?.ok ? '已重新同步主視窗' : '尚未連線到 CDP');
+      });
+
+      $('btnStrip').addEventListener('click', async () => {
+        const res = await api('POST', '/api/strip', {});
+        if (res.ok) {
+          state.config = res.config;
+          renderCdpStatus(res.cdp);
+          syncControls(res.config);
+          toast('已還原原生外觀');
+        }
+      });
+
+      $('btnInspect').addEventListener('click', async () => {
+        const box = $('diagBox');
+        box.style.display = 'block';
+        box.textContent = '正在掃描左側邊欄 DOM 結構…';
+        const res = await api('POST', '/api/inspect', {});
+        if (res.ok && Array.isArray(res.discoveredProjects)) {
+          state.discoveredProjects = res.discoveredProjects;
+          if (state.config) renderProjectColors(state.config);
+        }
+        box.textContent = JSON.stringify(res, null, 2);
+      });
+
+      api('GET', '/api/status').then((res) => {
+        if (!res.ok) return;
+        state.config = res.config;
+        state.stylePresets = res.stylePresets || {};
+        state.stylePresetIds = res.stylePresetIds || [];
+        state.palettes = res.palettes || {};
+        state.paletteIds = res.paletteIds || [];
+        $('verLabel').textContent = `v${res.version}`;
+        renderCdpStatus(res.cdp);
+        syncControls(res.config);
+      });
+    })();
+  </script>
+</body>
+</html>

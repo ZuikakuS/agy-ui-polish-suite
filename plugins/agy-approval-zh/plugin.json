@@ -1,0 +1,13 @@
+{
+  "name": "agy-approval-zh",
+  "displayName": "Approval ZH（權限繁中對照）",
+  "description": "Traditional Chinese bilingual overlay, deterministic high-risk badges, optional dynamic risk translator, and ZH agent rules for Antigravity permission/approval dialogs — zero app.asar edits, coexists with Select Contrast and Wallpaper Prism.",
+  "version": "1.0.1",
+  "logo": "assets/logo.svg",
+  "author": "AGY UI Polish",
+  "suggestedPrompts": [
+    "開啟 Approval ZH 權限繁中對照控制面板",
+    "檢查 Approval ZH 狀態並偵測目前畫面中的權限彈窗 DOM",
+    "幫我在 Approval ZH 新增自訂英文權限選項翻譯詞條"
+  ]
+}

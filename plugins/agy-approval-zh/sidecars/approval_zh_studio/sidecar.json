@@ -1,0 +1,21 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "on-failure",
+  "display_name": "Approval ZH（權限繁中對照）",
+  "description": "Traditional Chinese bilingual overlay, deterministic high-risk badges, and optional dynamic translator for Antigravity permission dialogs — zero app.asar modification.",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "Approval ZH",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Approval ZH"
+      }
+    ]
+  }
+}

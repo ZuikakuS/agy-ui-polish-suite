@@ -1,0 +1,16 @@
+{
+  "name": "agy-select-contrast",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Antigravity Sidecar plugin for high-contrast selected vs unselected menu options.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node sidecars/contrast_studio/main.mjs",
+    "test": "node test/verify.mjs",
+    "install:local": "node scripts/install-local.mjs",
+    "uninstall:local": "node scripts/install-local.mjs --uninstall"
+  }
+}

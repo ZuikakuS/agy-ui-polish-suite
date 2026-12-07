@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Select Contrast — 選項對比強化</title>
+  <!-- __SIDECAR_BOOT__ -->
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #161923;
+      --card-2: #1c202e;
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Microsoft YaHei UI', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .title-block { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .ver { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.10); }
+    .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.10); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .track {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 150ms ease;
+    }
+    .switch input:checked + .track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .switch input:checked + .track::after {
+      transform: translateX(18px);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Interactive Preview Card */
+    .preview-stage {
+      background: radial-gradient(ellipse 90% 80% at 20% 20%, rgba(99, 102, 241, 0.22), transparent 60%),
+                  radial-gradient(ellipse 80% 70% at 85% 80%, rgba(56, 189, 248, 0.16), transparent 60%),
+                  #131520;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preview-q {
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-bottom: 2px;
+    }
+    .preview-tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .mock-opt {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: rgba(20, 20, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: all 120ms ease;
+    }
+    .mock-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: inherit;
+      flex-shrink: 0;
+    }
+
+    /* Presets */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .preset-btn {
+      text-align: left;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .preset-btn:hover { border-color: rgba(255, 255, 255, 0.25); }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: rgba(96, 165, 250, 0.12);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .preset-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 12.5px; }
+    .preset-swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35); }
+    .preset-desc { font-size: 11px; color: var(--muted); }
+
+    /* Controls */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row label { color: var(--text); font-size: 12.5px; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.1); }
+    input[type="color"] {
+      width: 28px;
+      height: 24px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .slider-val { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .btn:hover { border-color: rgba(255, 255, 255, 0.28); background: #23283a; }
+    .btn.primary { background: rgba(96, 165, 250, 0.18); border-color: rgba(96, 165, 250, 0.55); color: #dbeafe; }
+    .btn.danger { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.4); color: #fecaca; }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      background: #0b0d13;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: 'Cascadia Code', 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    pre.diag {
+      margin: 0;
+      max-height: 220px;
+      overflow: auto;
+      background: #0b0d13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: 'Cascadia Code', 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .toast {
+      font-size: 11.5px;
+      color: var(--ok);
+      min-height: 16px;
+    }
+    .footer {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      padding-top: 2px;
+    }
+    kbd {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: monospace;
+      font-size: 10.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title-block">
+        <div class="title">Select Contrast <span class="ver" id="verLabel">v1.0.0</span></div>
+        <div class="badges">
+          <span class="pill" id="cdpBadge"><span class="dot"></span>偵測 CDP 中…</span>
+          <span class="pill" id="prismBadge" style="display:none;"><span class="dot"></span>已偵測 Wallpaper Prism（安全共存）</span>
+        </div>
+      </div>
+      <label class="switch" title="啟用或停用選項對比強化">
+        <input type="checkbox" id="enabledToggle" />
+        <span class="track"></span>
+      </label>
+    </div>
+
+    <!-- Live Interactive Preview -->
+    <div class="card">
+      <div class="section-title">
+        <span>即時互動預覽（點擊下方項目切換已選／未選）</span>
+        <span class="toast" id="saveToast"></span>
+      </div>
+      <div class="preview-stage" id="previewStage">
+        <div class="preview-q">請勾選要歸類的項目：</div>
+        <div><span class="preview-tag">多選</span></div>
+        <button type="button" class="mock-opt" data-mock-selected="true"><span class="mock-num">1</span><span>前端應用\元件庫設計（Design System）</span></button>
+        <button type="button" class="mock-opt" data-mock-selected="true"><span class="mock-num">2</span><span>前端應用\互動狀態與無障礙對比</span></button>
+        <button type="button" class="mock-opt" data-mock-selected="false"><span class="mock-num">3</span><span>後端服務\API 路由與權限驗證</span></button>
+        <button type="button" class="mock-opt" data-mock-selected="false"><span class="mock-num">4</span><span>開發工具\自動化測試與部署腳本</span></button>
+      </div>
+    </div>
+
+    <!-- Presets -->
+    <div class="card">
+      <div class="section-title">風格預設</div>
+      <div class="presets-grid" id="presetsGrid"></div>
+    </div>
+
+    <!-- Optical & Contrast Controls -->
+    <div class="card">
+      <div class="section-title">細部調校</div>
+
+      <div class="row">
+        <div>
+          <label for="followPrism">自動連動 Wallpaper Prism 主題色</label>
+          <div class="sub">跟隨 --prism-accent（含動態桌布取色）</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="followPrism" /><span class="track"></span></label>
+      </div>
+
+      <div class="row" id="accentRow">
+        <label>已選強調色</label>
+        <div class="swatches" id="swatchRow">
+          <button type="button" class="swatch" data-hex="#60A5FA" style="background:#60A5FA" title="天青藍"></button>
+          <button type="button" class="swatch" data-hex="#34D399" style="background:#34D399" title="翡翠綠"></button>
+          <button type="button" class="swatch" data-hex="#38BDF8" style="background:#38BDF8" title="霓虹藍"></button>
+          <button type="button" class="swatch" data-hex="#A78BFA" style="background:#A78BFA" title="紫羅蘭"></button>
+          <button type="button" class="swatch" data-hex="#F59E0B" style="background:#F59E0B" title="琥珀金"></button>
+          <button type="button" class="swatch" data-hex="#F472B6" style="background:#F472B6" title="櫻花粉"></button>
+          <input type="color" id="accentColor" value="#60A5FA" />
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>已選底色強度</span><span class="slider-val" id="valBgAlpha">24%</span></div>
+        <input type="range" id="selectedBgAlpha" min="0" max="60" step="1" value="24" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>已選邊框亮度</span><span class="slider-val" id="valBorderAlpha">88%</span></div>
+        <input type="range" id="selectedBorderAlpha" min="15" max="100" step="1" value="88" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>已選外發光強度</span><span class="slider-val" id="valGlowAlpha">16%</span></div>
+        <input type="range" id="selectedGlowAlpha" min="0" max="55" step="1" value="16" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>左側強調色條寬度</span><span class="slider-val" id="valLeftBar">4px</span></div>
+        <input type="range" id="leftBarWidth" min="0" max="8" step="1" value="4" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>未選項淡化透明度（越低對比越強）</span><span class="slider-val" id="valUnselOp">66%</span></div>
+        <input type="range" id="unselectedOpacity" min="35" max="100" step="1" value="66" />
+      </div>
+
+      <div class="row">
+        <label for="showCheckBadge">右側顯示 ✓ 勾選徽章 / 未選空圓圈</label>
+        <label class="switch"><input type="checkbox" id="showCheckBadge" /><span class="track"></span></label>
+      </div>
+
+      <div class="row">
+        <label for="boldSelected">已選項目文字加粗</label>
+        <label class="switch"><input type="checkbox" id="boldSelected" /><span class="track"></span></label>
+      </div>
+
+      <div class="row">
+        <label for="enhanceSidebarSelected">一併強化左側欄已選對話列對比</label>
+        <label class="switch"><input type="checkbox" id="enhanceSidebarSelected" /><span class="track"></span></label>
+      </div>
+    </div>
+
+    <!-- Live DOM Diagnostic & Host Actions -->
+    <div class="card">
+      <div class="section-title">宿主連線與 DOM 診斷</div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnPush">⚡ 立即同步至主視窗</button>
+        <button type="button" class="btn" id="btnInspect">🔍 偵測目前選單 DOM</button>
+        <button type="button" class="btn danger" id="btnStrip">✕ 暫時還原原生樣式</button>
+      </div>
+      <pre class="diag" id="diagBox" style="display:none;"></pre>
+    </div>
+
+    <!-- Custom CSS -->
+    <details class="card">
+      <summary class="section-title" style="cursor:pointer;">進階：附加自訂 CSS（選用）</summary>
+      <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+        <textarea id="customCss" placeholder="/* 例：微調特定元素樣式 */"></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="btnSaveCss">套用自訂 CSS</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="footer">
+      緊急還原快捷鍵：<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> · 零修改 app.asar · 零 Token 消耗
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const boot = window.__SIDECAR_BOOT__ || {};
+      const token = params.get('token') || boot.token || '';
+
+      let state = { config: null, presets: {}, presetIds: [] };
+      let saveTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+      const toast = (msg) => {
+        const el = $('saveToast');
+        el.textContent = msg;
+        if (msg) setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 1800);
+      };
+
+      async function api(method, path, body) {
+        const headers = {};
+        if (token) headers['X-Sidecar-Token'] = token;
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
+        const res = await fetch(path, {
+          method,
+          headers,
+          body: body !== undefined ? JSON.stringify(body) : undefined,
+        });
+        return res.json();
+      }
+
+      function hexToRgb(hex) {
+        const h = String(hex || '#60A5FA').replace('#', '');
+        if (h.length !== 6) return '96, 165, 250';
+        return `${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)}`;
+      }
+
+      function fgForHex(hex) {
+        const h = String(hex || '#60A5FA').replace('#', '');
+        const r = parseInt(h.slice(0, 2), 16) / 255;
+        const g = parseInt(h.slice(2, 4), 16) / 255;
+        const b = parseInt(h.slice(4, 6), 16) / 255;
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return lum > 0.52 ? '#0B1120' : '#F8FAFC';
+      }
+
+      function renderPreview(cfg) {
+        const rgb = hexToRgb(cfg.accentColor);
+        const fg = fgForHex(cfg.accentColor);
+        document.documentElement.style.setProperty('--accent', cfg.accentColor);
+        const opts = document.querySelectorAll('#previewStage .mock-opt');
+        opts.forEach((btn) => {
+          const isSel = btn.getAttribute('data-mock-selected') === 'true';
+          const oldBadge = btn.querySelector('.mock-badge');
+          if (oldBadge) oldBadge.remove();
+
+          if (!cfg.enabled) {
+            btn.style.background = 'rgba(20, 20, 26, 0.72)';
+            btn.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+            btn.style.boxShadow = 'none';
+            btn.style.opacity = '1';
+            btn.style.fontWeight = '400';
+            btn.style.color = isSel ? '#F2F2F5' : '#8A8A98';
+            btn.style.paddingRight = '11px';
+            return;
+          }
+
+          if (isSel) {
+            const shadows = [];
+            if (cfg.leftBarWidth > 0) shadows.push(`inset ${cfg.leftBarWidth}px 0 0 0 rgba(${rgb}, 0.96)`);
+            shadows.push('inset 0 1px 0 rgba(255,255,255,0.14)');
+            if (cfg.selectedGlowAlpha > 0.005) shadows.push(`0 4px 14px -2px rgba(${rgb}, ${cfg.selectedGlowAlpha})`);
+            btn.style.background = `linear-gradient(90deg, rgba(${rgb}, ${(cfg.selectedBgAlpha * 0.9).toFixed(3)}) 0%, rgba(${rgb}, ${(cfg.selectedBgAlpha * 0.28).toFixed(3)}) 100%)`;
+            btn.style.borderColor = `rgba(${rgb}, ${cfg.selectedBorderAlpha})`;
+            btn.style.boxShadow = shadows.join(', ');
+            btn.style.opacity = '1';
+            btn.style.fontWeight = cfg.boldSelected ? '600' : '400';
+            btn.style.color = '#FFFFFF';
+          } else {
+            btn.style.background = 'rgba(20, 20, 26, 0.72)';
+            btn.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+            btn.style.boxShadow = 'none';
+            btn.style.opacity = String(cfg.unselectedOpacity);
+            btn.style.fontWeight = '400';
+            btn.style.color = '#94A3B8';
+          }
+
+          btn.style.paddingRight = cfg.showCheckBadge ? '38px' : '11px';
+          if (cfg.showCheckBadge) {
+            const badge = document.createElement('span');
+            badge.className = 'mock-badge';
+            badge.style.position = 'absolute';
+            badge.style.right = '11px';
+            badge.style.top = '50%';
+            badge.style.transform = 'translateY(-50%)';
+            badge.style.borderRadius = '9999px';
+            badge.style.display = 'inline-flex';
+            badge.style.alignItems = 'center';
+            badge.style.justifyContent = 'center';
+            badge.style.pointerEvents = 'none';
+            if (isSel) {
+              badge.textContent = '✓';
+              badge.style.width = '20px';
+              badge.style.height = '20px';
+              badge.style.fontSize = '12px';
+              badge.style.fontWeight = '800';
+              badge.style.background = cfg.accentColor;
+              badge.style.color = fg;
+            } else {
+              badge.style.width = '16px';
+              badge.style.height = '16px';
+              badge.style.border = '1.5px solid rgba(255,255,255,0.22)';
+            }
+            btn.appendChild(badge);
+          }
+        });
+      }
+
+      function renderCdpStatus(cdp) {
+        const badge = $('cdpBadge');
+        const prism = $('prismBadge');
+        if (cdp && cdp.reachable) {
+          badge.className = 'pill ok';
+          badge.innerHTML = `<span class="dot"></span>CDP 已連線 (:${cdp.port})`;
+        } else {
+          badge.className = 'pill warn';
+          badge.innerHTML = `<span class="dot"></span>CDP 待命中 (:${cdp?.port || 9339})`;
+        }
+        prism.style.display = cdp?.hostStatus?.prismDetected ? 'inline-flex' : 'none';
+      }
+
+      function renderPresets(cfg) {
+        const grid = $('presetsGrid');
+        grid.innerHTML = '';
+        for (const id of state.presetIds) {
+          const p = state.presets[id];
+          if (!p) continue;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn' + (cfg.preset === id ? ' active' : '');
+          btn.innerHTML = `
+            <div class="preset-head">
+              <span>${p.labelZh}</span>
+              <span class="preset-swatch" style="background:${p.accentColor}"></span>
+            </div>
+            <div class="preset-desc">${p.descZh}</div>
+          `;
+          btn.addEventListener('click', async () => {
+            const res = await api('POST', '/api/preset', { preset: id });
+            if (res.ok) {
+              state.config = res.config;
+              syncControls(res.config);
+              renderCdpStatus(res.cdp);
+              toast(`已套用「${p.labelZh}」`);
+            }
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      function syncControls(cfg) {
+        $('enabledToggle').checked = Boolean(cfg.enabled);
+        $('followPrism').checked = Boolean(cfg.followPrismAccent);
+        $('accentColor').value = cfg.accentColor;
+        $('accentRow').style.opacity = cfg.followPrismAccent ? '0.45' : '1';
+        document.querySelectorAll('#swatchRow .swatch').forEach((s) => {
+          s.classList.toggle('active', s.dataset.hex.toUpperCase() === cfg.accentColor.toUpperCase());
+        });
+
+        const bgPct = Math.round(cfg.selectedBgAlpha * 100);
+        const bdPct = Math.round(cfg.selectedBorderAlpha * 100);
+        const glPct = Math.round(cfg.selectedGlowAlpha * 100);
+        const unPct = Math.round(cfg.unselectedOpacity * 100);
+
+        $('selectedBgAlpha').value = bgPct;
+        $('valBgAlpha').textContent = `${bgPct}%`;
+        $('selectedBorderAlpha').value = bdPct;
+        $('valBorderAlpha').textContent = `${bdPct}%`;
+        $('selectedGlowAlpha').value = glPct;
+        $('valGlowAlpha').textContent = `${glPct}%`;
+        $('leftBarWidth').value = cfg.leftBarWidth;
+        $('valLeftBar').textContent = `${cfg.leftBarWidth}px`;
+        $('unselectedOpacity').value = unPct;
+        $('valUnselOp').textContent = `${unPct}%`;
+
+        $('showCheckBadge').checked = Boolean(cfg.showCheckBadge);
+        $('boldSelected').checked = Boolean(cfg.boldSelected);
+        $('enhanceSidebarSelected').checked = Boolean(cfg.enhanceSidebarSelected);
+        $('customCss').value = cfg.customCss || '';
+
+        renderPresets(cfg);
+        renderPreview(cfg);
+      }
+
+      function patchConfig(patch, immediate = false) {
+        if (!state.config) return;
+        state.config = { ...state.config, ...patch };
+        syncControls(state.config);
+        const flush = async () => {
+          const res = await api('POST', '/api/config', patch);
+          if (res.ok) {
+            state.config = res.config;
+            renderCdpStatus(res.cdp);
+            toast('已即時同步');
+          }
+        };
+        clearTimeout(saveTimer);
+        if (immediate) void flush();
+        else saveTimer = setTimeout(flush, 90);
+      }
+
+      // Preview clicks
+      document.querySelectorAll('#previewStage .mock-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cur = btn.getAttribute('data-mock-selected') === 'true';
+          btn.setAttribute('data-mock-selected', cur ? 'false' : 'true');
+          if (state.config) renderPreview(state.config);
+        });
+      });
+
+      // Control bindings
+      $('enabledToggle').addEventListener('change', (e) => patchConfig({ enabled: e.target.checked }, true));
+      $('followPrism').addEventListener('change', (e) => patchConfig({ followPrismAccent: e.target.checked }, true));
+      $('accentColor').addEventListener('input', (e) => patchConfig({ accentColor: e.target.value, followPrismAccent: false }));
+      document.querySelectorAll('#swatchRow .swatch').forEach((s) => {
+        s.addEventListener('click', () => patchConfig({ accentColor: s.dataset.hex, followPrismAccent: false }, true));
+      });
+      $('selectedBgAlpha').addEventListener('input', (e) => patchConfig({ selectedBgAlpha: Number(e.target.value) / 100 }));
+      $('selectedBorderAlpha').addEventListener('input', (e) => patchConfig({ selectedBorderAlpha: Number(e.target.value) / 100 }));
+      $('selectedGlowAlpha').addEventListener('input', (e) => patchConfig({ selectedGlowAlpha: Number(e.target.value) / 100 }));
+      $('leftBarWidth').addEventListener('input', (e) => patchConfig({ leftBarWidth: Number(e.target.value) }));
+      $('unselectedOpacity').addEventListener('input', (e) => patchConfig({ unselectedOpacity: Number(e.target.value) / 100 }));
+      $('showCheckBadge').addEventListener('change', (e) => patchConfig({ showCheckBadge: e.target.checked }, true));
+      $('boldSelected').addEventListener('change', (e) => patchConfig({ boldSelected: e.target.checked }, true));
+      $('enhanceSidebarSelected').addEventListener('change', (e) => patchConfig({ enhanceSidebarSelected: e.target.checked }, true));
+      $('btnSaveCss').addEventListener('click', () => patchConfig({ customCss: $('customCss').value }, true));
+
+      $('btnPush').addEventListener('click', async () => {
+        const res = await api('POST', '/api/push', {});
+        renderCdpStatus(res.cdp);
+        toast(res.push?.ok ? '已重新同步主視窗' : '尚未連線到 CDP');
+      });
+
+      $('btnStrip').addEventListener('click', async () => {
+        const res = await api('POST', '/api/strip', {});
+        if (res.ok) {
+          state.config = res.config;
+          syncControls(res.config);
+          renderCdpStatus(res.cdp);
+          toast('已還原原生樣式');
+        }
+      });
+
+      $('btnInspect').addEventListener('click', async () => {
+        const box = $('diagBox');
+        box.style.display = 'block';
+        box.textContent = '正在掃描主視窗中的 [data-testid="ask-question-option"]…';
+        const res = await api('POST', '/api/inspect', {});
+        box.textContent = JSON.stringify(res, null, 2);
+      });
+
+      // Boot
+      api('GET', '/api/status').then((res) => {
+        if (!res.ok) return;
+        state.config = res.config;
+        state.presets = res.presets || {};
+        state.presetIds = res.presetIds || [];
+        $('verLabel').textContent = `v${res.version}`;
+        syncControls(res.config);
+        renderCdpStatus(res.cdp);
+      });
+    })();
+  </script>
+</body>
+</html>

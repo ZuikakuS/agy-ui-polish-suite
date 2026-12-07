@@ -1,0 +1,21 @@
+{
+  "name": "agy-sidebar-craft",
+  "version": "1.1.0",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZuikakuS/agy-ui-polish-suite.git",
+    "directory": "plugins/agy-sidebar-craft"
+  },
+  "description": "Standalone Antigravity Sidecar plugin for chromatic project rails and left-sidebar visual polish.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node sidecars/sidebar_studio/main.mjs",
+    "test": "node test/verify.mjs",
+    "install:local": "node scripts/install-local.mjs",
+    "uninstall:local": "node scripts/install-local.mjs --uninstall"
+  }
+}

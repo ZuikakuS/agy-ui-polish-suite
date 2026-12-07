@@ -1,0 +1,22 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Node & Logs
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+*.log
+
+# Runtime / Local Secrets / Sidecar Data
+.env
+.env.*
+server_info.json
+translation-cache.json
+*.tmp.*
